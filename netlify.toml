@@ -4,6 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # The API URL is public by design and is embedded in the Vite bundle; keep the secrets scan from failing on it.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_API_URL"
   # Set VITE_API_URL in Netlify > Site configuration > Environment variables
   # e.g. https://cloudpilot-api.onrender.com/api/v1
 
