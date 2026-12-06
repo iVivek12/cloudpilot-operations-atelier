@@ -1,0 +1,34 @@
+# Render Blueprint: FastAPI backend + managed Postgres.
+# New > Blueprint > pick this repo. Then set CORS_ORIGINS and GITHUB_TOKEN in the dashboard.
+databases:
+  - name: cloudpilot-db
+    plan: free
+    databaseName: cloudpilot
+    user: cloudpilot
+
+services:
+  - type: web
+    name: cloudpilot-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cloudpilot-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: SEED_DEMO_USER        # public demo login; set to false to disable
+        value: "true"
+      - key: CORS_ORIGINS          # set to your Netlify URL, e.g. https://cloudpilot-ops.netlify.app
+        sync: false
+      - key: GITHUB_TOKEN          # optional read-only token for the Pipelines tab
+        sync: false

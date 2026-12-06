@@ -7,8 +7,8 @@ from app.api.routes import auth, deployments, health, integrations, projects, gi
 Base.metadata.create_all(bind=engine)  # Local bootstrap only; replace with Alembic migrations for production.
 DEMO_EMAIL, DEMO_PASSWORD = "demo@cloudpilot.dev", "CloudPilot#Demo2026"
 def seed_demo_user():
-    """Local development only: ensure a documented demo account exists."""
-    if settings.app_env != "development": return
+    """Ensure the documented demo account exists (development by default; opt in elsewhere with SEED_DEMO_USER=true)."""
+    if not settings.should_seed_demo_user: return
     from sqlalchemy import select
     from app.db import SessionLocal
     from app.models.user import User
